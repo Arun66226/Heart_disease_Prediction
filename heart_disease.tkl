@@ -1,0 +1,106 @@
+import tkinter as tk
+from tkinter import messagebox
+import numpy as np
+import pickle
+
+# -------------------------------
+# Load Model
+# -------------------------------
+try:
+    model = pickle.load(open("heart_model.pkl", "rb"))
+except:
+    model = None
+
+# -------------------------------
+# Predict Function
+# -------------------------------
+def predict():
+    if model is None:
+        messagebox.showerror("Error", "Model not found! Train and save model first.")
+        return
+
+    try:
+        age = int(entry_age.get())
+        sex = 1 if gender_var.get() == "Male" else 0
+        cp = int(entry_cp.get())
+        trestbps = int(entry_bp.get())
+        chol = int(entry_chol.get())
+        fbs = int(fbs_var.get())
+        thalach = int(entry_hr.get())
+        exang = int(exang_var.get())
+
+        input_data = np.array([[age, sex, cp, trestbps, chol, fbs, thalach, exang]])
+
+        prediction = model.predict(input_data)
+
+        if prediction[0] == 1:
+            result_label.config(text="⚠️ High Risk of Heart Disease", fg="red")
+        else:
+            result_label.config(text="✅ Low Risk of Heart Disease", fg="green")
+
+    except:
+        messagebox.showerror("Error", "Please enter valid values!")
+
+# -------------------------------
+# GUI Window
+# -------------------------------
+root = tk.Tk()
+root.title("Heart Disease Prediction")
+root.geometry("400x500")
+
+# -------------------------------
+# Title
+# -------------------------------
+title = tk.Label(root, text="❤️ Heart Disease Predictor", font=("Arial", 16, "bold"))
+title.pack(pady=10)
+
+# -------------------------------
+# Input Fields
+# -------------------------------
+tk.Label(root, text="Age").pack()
+entry_age = tk.Entry(root)
+entry_age.pack()
+
+tk.Label(root, text="Gender").pack()
+gender_var = tk.StringVar(value="Male")
+tk.OptionMenu(root, gender_var, "Male", "Female").pack()
+
+tk.Label(root, text="Chest Pain Type (0-3)").pack()
+entry_cp = tk.Entry(root)
+entry_cp.pack()
+
+tk.Label(root, text="Resting Blood Pressure").pack()
+entry_bp = tk.Entry(root)
+entry_bp.pack()
+
+tk.Label(root, text="Cholesterol").pack()
+entry_chol = tk.Entry(root)
+entry_chol.pack()
+
+tk.Label(root, text="Fasting Blood Sugar (>120)").pack()
+fbs_var = tk.StringVar(value="0")
+tk.OptionMenu(root, fbs_var, "0", "1").pack()
+
+tk.Label(root, text="Max Heart Rate").pack()
+entry_hr = tk.Entry(root)
+entry_hr.pack()
+
+tk.Label(root, text="Exercise Induced Angina").pack()
+exang_var = tk.StringVar(value="0")
+tk.OptionMenu(root, exang_var, "0", "1").pack()
+
+# -------------------------------
+# Predict Button
+# -------------------------------
+tk.Button(root, text="Predict", command=predict, bg="blue", fg="white").pack(pady=20)
+
+# -------------------------------
+# Result
+# -------------------------------
+result_label = tk.Label(root, text="", font=("Arial", 12, "bold"))
+result_label.pack()
+
+# -------------------------------
+# Run App
+# -------------------------------
+root.mainloop()
